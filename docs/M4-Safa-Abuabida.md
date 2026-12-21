@@ -21,6 +21,7 @@ flowchart LR
   ORD -- "promotions/internal/apply (commit code)" --> PRO
   LOY -- "notifications/internal (+points)" --> NOT[notification-service · Salsabyl]
   PRO -- "notifications/internal (new offer, all)" --> NOT
+  REST[restaurant-service · Kenzi] -- "GET /promotions/active (profile)" --> PRO
   PRO == "webhook promotion.created (HMAC, 3 retries)" ==> EXT[External subscriber URL]
 ```
 
@@ -130,6 +131,7 @@ sequenceDiagram
 | `POST /promotions/internal/apply` | order → promotion | **Sally** | Validate and consume the promo code. | The order is refused if the code is invalid. |
 | `POST /notifications/internal` | loyalty → notification | **Salsabyl** | "+12 points ⭐, you are BRONZE with 12 points". | Best-effort (`internalSafe`). |
 | `POST /notifications/internal` (`userId:"all"`) | promotion → notification | **Salsabyl** | "New offer" in every student's bell. | Best-effort. |
+| `GET /promotions/active` | restaurant → promotion | **Kenzi** | Her `GET /restaurants/:id/profile` shows my active offers under the restaurant header. | Her 3 s timeout returns the profile with `promotions.available: false`. |
 
 ## 9. Deployment
 

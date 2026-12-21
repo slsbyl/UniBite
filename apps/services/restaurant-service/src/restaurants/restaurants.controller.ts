@@ -18,6 +18,9 @@ export class RestaurantsController {
   @Get('break-mode')
   breakMode(@Query('minutes', new DefaultValuePipe(30), ParseIntPipe) minutes: number) { return this.svc.breakMode(minutes); }
 
+  // Integration: my data + review-service (Salsabyl) + promotion-service (Safa), fetched by this service
+  @Get(':id/profile') profile(@Param('id', ParseObjectIdPipe) id: string) { return this.svc.profile(id); }
+
   @Get(':id') findOne(@Param('id', ParseObjectIdPipe) id: string) { return this.svc.findOne(id); }
 
   @UseGuards(JwtAuthGuard, RolesGuard) @Roles('admin')

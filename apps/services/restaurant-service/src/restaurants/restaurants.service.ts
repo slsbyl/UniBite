@@ -26,6 +26,36 @@ export class RestaurantsService {
     return this.withEta(r);
   }
 
+  /**
+   * Restaurant profile: my restaurant data + data I fetch myself from two teammates' services.
+   *  - review-service (Salsabyl): rating summary  -> GET /reviews/restaurant/:id/summary
+   *  - promotion-service (Safa):  active offers   -> GET /promotions/active
+   * Both calls run in parallel and are best-effort: if a teammate service is down or slow (> 3 s),
+   * the profile still returns, with that block marked available: false.
+   */
+  async profile(id: string) {
+    const restaurant = await this.findOne(id); // 404 if it does not exist, before calling anyone
+    const [rating, promos] = await Promise.all([
+      this.fromTeammate(`${URLS.review}/reviews/restaurant/${id}/summary`),
+      this.fromTeammate(`${URLS.promotion}/promotions/active`),
+    ]);
+    return {
+      restaurant,
+      rating: rating
+        ? { available: true, source: 'review-service', average: rating.average, count: rating.count, distribution: rating.distribution }
+        : { available: false, source: 'review-service', average: 0, count: 0 },
+      promotions: Array.isArray(promos)
+        ? { available: true, source: 'promotion-service', items: promos }
+        : { available: false, source: 'promotion-service', items: [] },
+    };
+  }
+
+  /** GET on a teammate service with a 3 s cap; resolves to null instead of throwing. */
+  private fromTeammate(url: string): Promise<any | null> {
+    const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000));
+    return Promise.race([internalSafe('GET', url), timeout]);
+  }
+
   create(dto: CreateRestaurantDto) { return this.model.create(dto); }
 
   async update(id: string, dto: UpdateRestaurantDto, user: any) {

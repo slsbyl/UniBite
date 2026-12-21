@@ -21,7 +21,9 @@ flowchart LR
   ORDER -- "restaurant + load (Sally → me)" --> REST
   CART[cart-service] -- "internal/validate (Sally → me)" --> MENU
   SCHED[schedule-service] -- "GET /restaurants/:id (Reham → me)" --> REST
-  FE -- "rating on cards + restaurant page" --> REV[review-service · Salsabyl]
+  REST -- "GET /reviews/restaurant/:id/summary (me → Salsabyl)" --> REV[review-service · Salsabyl]
+  REST -- "GET /promotions/active (me → Safa)" --> PROMO[promotion-service · Safa]
+  FE -- "rating on cards (top-rated list)" --> REV
 ```
 
 ## 3. API endpoints
@@ -34,6 +36,7 @@ All responses are wrapped by the `ResponseInterceptor`: `{ "success": true, "dat
 |---|---|---|---|---|
 | GET | `/restaurants` | List all restaurants with crowd + ETA | – | `[{"id":"6b28…4e","name":"Campus Grill","building":"Student Center","emoji":"🍔","isOpen":true,"crowdLevel":"low","activeOrders":1,"etaMinutes":6}]` |
 | GET | `/restaurants/break-mode?minutes=20` | Restaurants that can be ready in time (sorted by ETA) | `?minutes=20` | `[{"name":"Engineering Cafe","etaMinutes":6,"crowdLevel":"low", …}]` |
+| GET | `/restaurants/:id/profile` | **Integration endpoint:** my restaurant + its rating (I call review-service) + active offers (I call promotion-service). Used by the SSR restaurant page. | – | `{"restaurant":{"id":"…","name":"Campus Grill","etaMinutes":6, …},"rating":{"available":true,"source":"review-service","average":4.8,"count":12,"distribution":{"5":10,"4":2,"3":0,"2":0,"1":0}},"promotions":{"available":true,"source":"promotion-service","items":[{"code":"LUNCH15","type":"percent","value":15}]}}` |
 | GET | `/restaurants/:id` | One restaurant | – | `{"id":"…","name":"Campus Grill","avgPrepMinutes":6,"capacityPerSlot":5, …}` |
 | POST | `/restaurants` | Create (admin) | `{"name":"Green Bowl","building":"Science Faculty","emoji":"🥗","capacityPerSlot":5,"avgPrepMinutes":6}` | `{"_id":"…","name":"Green Bowl","isOpen":true,"crowdLevel":"low"}` |
 | PATCH | `/restaurants/:id` | Edit (owner/admin) | `{"avgPrepMinutes":8}` | updated restaurant |
@@ -90,7 +93,7 @@ sequenceDiagram
 | Page | Method | Reason |
 |---|---|---|
 | `/restaurants` | **ISR** (`revalidate = 60`) | Same list for everyone; a minute-old crowd level is fine, so it is cached and rebuilt in the background. Search/filters run in the browser on the cached data. |
-| `/restaurants/[id]` | **SSR** (`dynamic = 'force-dynamic'`) | Menu, stock and crowd must be correct on first paint; SSE then keeps them live. |
+| `/restaurants/[id]` | **SSR** (`dynamic = 'force-dynamic'`) | Menu, stock and crowd must be correct on first paint; SSE then keeps them live. The header (rating + offers) comes from one call to `/restaurants/:id/profile`. |
 | `/campus-map` | **SSG** | Static content (buildings + where each kitchen is); built once at build time. |
 | `/restaurant/menu-manager` | **CSR** | Private, highly interactive dashboard for staff; needs the user's token in the browser. |
 
@@ -115,12 +118,18 @@ Each page prints a "Rendering: …" footer with the reason (component `RenderTag
 
 | Direction | Call | Why | If the other service is down |
 |---|---|---|---|
+| **restaurant-service → review-service (Salsabyl)** | `GET /reviews/restaurant/:id/summary` inside `GET /restaurants/:id/profile` (`RestaurantsService.profile()`) | My service fetches the star rating itself, so the restaurant page gets restaurant + rating in one response. | 3 s timeout; the profile still returns with `rating.available: false` and the page shows "New". |
+| **restaurant-service → promotion-service (Safa)** | `GET /promotions/active` inside the same profile call (both calls run in parallel) | The offers shown under the restaurant header (code, % or EGP off). | 3 s timeout; `promotions.available: false`, no offer strip, the rest of the page works. |
 | order-service (Sally) → **menu-service** | `POST /menu/internal/validate`, `/decrement`, `/restock` | Prices and stock are always taken from my service, never trusted from the browser. | Order cannot be placed (fail-safe). |
 | cart-service (Sally) → **menu-service** | `POST /menu/internal/validate` | Adding to cart checks the dish exists and is available. | Add to cart fails with a message. |
 | order-service (Sally) → **restaurant-service** | `GET /restaurants/:id`, `POST /restaurants/internal/:id/load` | ETA, capacity, and the live crowd level. | Crowd level stays at its last value. |
 | schedule-service (Reham) → **restaurant-service** | `GET /restaurants/:id` | Kitchen ETA for the timetable-based slot suggestion. | The suggestion request returns an error message; the rest of the timetable still works. |
 | restaurant-service → menu-service (mine) | `POST /menu/internal/crowd` | Forward crowd changes to the SSE stream. | best-effort (`internalSafe`). |
-| my pages → review-service (**Salsabyl**) | `GET /reviews/restaurant/:id/summary`, `/reviews/top-rated` | Star rating on the restaurant page and on every restaurant card. | The card shows "New" instead of a rating. |
+| my pages → review-service (**Salsabyl**) | `GET /reviews/top-rated` | Star rating on every restaurant card (home + `/restaurants`). | The card shows "New" instead of a rating. |
+
+**How to test the integration:** `curl https://unibite-api-gateway.onrender.com/api/restaurants/<id>/profile` returns the restaurant with `rating.source: "review-service"` and `promotions.source: "promotion-service"`. Stop review-service (or point `REVIEW_SERVICE_URL` at a dead port locally): the same call still answers in about 3 s, with `rating.available: false`.
+
+**Env names used for it:** `REVIEW_SERVICE_URL`, `PROMOTION_SERVICE_URL` (restaurant-service).
 
 ## 9. Deployment
 
@@ -135,7 +144,7 @@ Each page prints a "Rendering: …" footer with the reason (component `RenderTag
 
 Build: `npm install --include=dev && npm run build --workspace=apps/services/<name>` · Start: `node apps/services/<name>/dist/main.js` · Health: `/health`.
 
-**Environment variable names:** `PORT`, `MONGO_URI`, `JWT_SECRET`, `INTERNAL_KEY`, `WEBHOOK_SECRET`, `CORS_ORIGIN`, `TZ_NAME`, `MENU_SERVICE_URL` (restaurant-service). Frontend uses `NEXT_PUBLIC_MENU_URL` for the SSE stream.
+**Environment variable names:** `PORT`, `MONGO_URI`, `JWT_SECRET`, `INTERNAL_KEY`, `WEBHOOK_SECRET`, `CORS_ORIGIN`, `TZ_NAME`, `MENU_SERVICE_URL`, `REVIEW_SERVICE_URL`, `PROMOTION_SERVICE_URL` (restaurant-service). Frontend uses `NEXT_PUBLIC_MENU_URL` for the SSE stream.
 
 ## 10. Run and test locally
 

@@ -21,7 +21,7 @@ flowchart LR
   LOY[loyalty-service · Safa] -- "notifications/internal (+points)" --> NOT
   PRO[promotion-service · Safa] -- "notifications/internal (new offer, all)" --> NOT
   REV -- "GET /orders/internal/:id (is it completed & hers?)" --> ORD
-  RP["restaurants/[id] page · Kenzi"] -- "GET /reviews/restaurant/:id/summary" --> REV
+  RP["restaurant-service · Kenzi"] -- "GET /reviews/restaurant/:id/summary (profile)" --> REV
 ```
 
 ## 3. API endpoints
@@ -114,7 +114,8 @@ The bell itself (`NotificationBell.tsx`) is a client component inside the shared
 | `POST /notifications/internal` | order → notification | **Sally** | "Accepted", "Being prepared", "Ready for pickup". | Best-effort: the order still goes through. |
 | `POST /notifications/internal` | loyalty → notification | **Safa** | "+12 points ⭐, you are BRONZE…" after the webhook. | Best-effort. |
 | `POST /notifications/internal` (`userId:"all"`) | promotion → notification | **Safa** | "New offer" broadcast. | Best-effort. |
-| `GET /reviews/restaurant/:id/summary`, `/reviews/top-rated` | Kenzi's pages → review | **Kenzi** | Rating shown on the restaurant page and on every restaurant card. | The page shows "New" instead of a rating. |
+| `GET /reviews/restaurant/:id/summary` | restaurant-service → review | **Kenzi** | Her `GET /restaurants/:id/profile` adds my rating summary to the restaurant. | Her 3 s timeout returns the profile with `rating.available: false`; the page shows "New". |
+| `GET /reviews/top-rated` | Kenzi's pages → review | **Kenzi** | Rating on every restaurant card. | The card shows "New" instead of a rating. |
 
 As team leader I also own the shared repository (branches, merges) and the end-to-end test of the whole system.
 
