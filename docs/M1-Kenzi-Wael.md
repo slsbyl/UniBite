@@ -8,6 +8,7 @@
 |---|---|---|---|
 | **restaurant-service** | 4002 | `restaurants_db` | Every campus restaurant/cafeteria: name, building, opening state, capacity per slot, average prep time, live crowd level (`low / medium / high`) and the ETA shown before ordering. Also answers "Break Mode": which restaurants can have food ready in *N* minutes. |
 | **menu-service** | 4003 | `menu_db` | Categories and dishes for each restaurant: price, stock, availability, prep time. Validates and decrements stock when an order is placed and restocks on cancel. Publishes every stock/price change on an **SSE stream** so open menus update live (sold-out dishes grey out with no refresh). |
+
 ## 2. Architecture diagram
 
 ```mermaid
@@ -36,7 +37,7 @@ All responses are wrapped by the `ResponseInterceptor`: `{ "success": true, "dat
 |---|---|---|---|---|
 | GET | `/restaurants` | List all restaurants with crowd + ETA | – | `[{"id":"6b28…4e","name":"Campus Grill","building":"Student Center","emoji":"🍔","isOpen":true,"crowdLevel":"low","activeOrders":1,"etaMinutes":6}]` |
 | GET | `/restaurants/break-mode?minutes=20` | Restaurants that can be ready in time (sorted by ETA) | `?minutes=20` | `[{"name":"Engineering Cafe","etaMinutes":6,"crowdLevel":"low", …}]` |
-| GET | `/restaurants/:id/profile` | **Integration endpoint:** my restaurant + its rating (I call review-service) + active offers (I call promotion-service). Used by the SSR restaurant page. | – | `{"restaurant":{"id":"…","name":"Campus Grill","etaMinutes":6, …},"rating":{"available":true,"source":"review-service","average":4.8,"count":12,"distribution":{"5":10,"4":2,"3":0,"2":0,"1":0}},"promotions":{"available":true,"source":"promotion-service","items":[{"code":"LUNCH15","type":"percent","value":15}]}}` |
+| GET | `/restaurants/:id/profile` | **Integration endpoint:** my restaurant + its rating (I call review-service) + active offers (I call promotion-service). Used by the SSR restaurant page. | – | `{"restaurant":{"id":"…","name":"Campus Grill","etaMinutes":6, …},"rating":{"available":true,"source":"review-service","average":4.8,"count":12,"distribution":{"5":10,"4":2,"3":0,"2":0,"1":0}},"promotions":{"available":true,"source":"promotion-service","items":[{"code":"LUNCH15","type":"fixed","value":15}]}}` |
 | GET | `/restaurants/:id` | One restaurant | – | `{"id":"…","name":"Campus Grill","avgPrepMinutes":6,"capacityPerSlot":5, …}` |
 | POST | `/restaurants` | Create (admin) | `{"name":"Green Bowl","building":"Science Faculty","emoji":"🥗","capacityPerSlot":5,"avgPrepMinutes":6}` | `{"_id":"…","name":"Green Bowl","isOpen":true,"crowdLevel":"low"}` |
 | PATCH | `/restaurants/:id` | Edit (owner/admin) | `{"avgPrepMinutes":8}` | updated restaurant |
@@ -65,6 +66,7 @@ All responses are wrapped by the `ResponseInterceptor`: `{ "success": true, "dat
 | `restaurants_db.restaurants` | `name` (string, required), `description`, `building`, `emoji`, `location {lat,lng}`, `openingHours [{day,from,to}]`, `capacityPerSlot` (number, default 5), `avgPrepMinutes` (default 8), `isOpen` (bool), `crowdLevel` (enum low/medium/high), `activeOrders` (number), timestamps |
 | `menu_db.categories` | `restaurantId` (string, indexed), `name` (required), `order` (number) |
 | `menu_db.items` | `restaurantId` (indexed), `categoryId`, `name` (required), `description`, `price` (≥0), `emoji`, `imageUrl`, `stock` (≥0, default 50), `isAvailable` (bool), `prepMinutes`, `tags [string]`, timestamps |
+
 ## 5. Real-time feature: Server-Sent Events
 
 - **Method:** SSE. `GET /menu/stream?restaurantId=<id>` returns `text/event-stream`. Events: `item.soldout`, `item.restocked`, `stock.updated`, `price.changed`, `item.updated`, `crowd.updated`, plus a `ping` heartbeat every 25 s.
@@ -149,7 +151,7 @@ Build: `npm install --include=dev && npm run build --workspace=apps/services/<na
 ## 10. Run and test locally
 
 ```bash
-docker compose up --build          # MongoDB + gateway + all services
+docker compose up --build -d       # MongoDB + gateway + all services (in the background)
 npm install && npm run seed        # demo restaurants, menus, slots, accounts
 npm run demo                       # optional: a completed order + an active one
 cd apps/frontend && cp .env.example .env.local && npm install && npm run dev

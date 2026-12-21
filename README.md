@@ -2,7 +2,6 @@
 
 CS425 Team Project (Service-Oriented System). Students order from any campus restaurant during a lecture, choose a pickup slot that fits their timetable, track the order live, and collect it with a QR code. Pickup only, no delivery.
 
-
 ## 1. Architecture
 
 ```
@@ -64,7 +63,7 @@ The `common/` files are copied into every service by `scripts/scaffold.js` so ea
 
 ```bash
 # backend: MongoDB + gateway + 11 services
-docker compose up --build
+docker compose up --build -d
 # demo data (7 restaurants, 37 dishes, today's slots, 2 promo codes, demo student with a timetable)
 npm install && npm run seed
 # optional: one completed order (webhook points + review) and one order left "Preparing"
@@ -88,13 +87,14 @@ Demo accounts after seeding: `admin@unibite.edu / Admin@123`, `student@unibite.e
 
 **Timetable demo at any hour:** `GET /schedule/suggest-slot?restaurantId=<id>&now=11:00&day=1`.
 
-## 5. Deployment
+## 5. Deployment (live)
 
-| Part | Where | Notes |
+| Part | URL | Platform |
 |---|---|---|
-| Frontend | **Vercel**, root directory `apps/frontend` | env: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_ORDER_WS_URL`, `NEXT_PUBLIC_MENU_URL` |
-| Gateway + 11 services | **Render** (use `render.yaml`) or Railway | They need always-on Node servers (WebSocket, SSE, long polling), so not Vercel serverless |
-| Databases | **MongoDB Atlas** | one cluster, one database per service, allow the host's IPs |
+| Frontend | https://unibite-alpha.vercel.app | Vercel (root directory `apps/frontend`; env `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_ORDER_WS_URL`, `NEXT_PUBLIC_MENU_URL`) |
+| API Gateway | https://unibite-api-gateway.onrender.com (`/health/all` shows every service) | Render |
+| Services | `https://unibite-<service>.onrender.com`, e.g. `https://unibite-menu-service.onrender.com` | Render (free web services: always-on Node servers, needed for WebSockets, SSE and long polling, which Vercel serverless functions cannot hold open) |
+| Databases | one MongoDB Atlas cluster, one database per service | MongoDB Atlas (M0) |
 
 
 - `render.yaml` is a Render Blueprint. The environment group `unibite-shared` holds the generated secrets (`JWT_SECRET`, `INTERNAL_KEY`, `WEBHOOK_SECRET`, identical in every service), `TZ_NAME`, `CORS_ORIGIN` and every `*_SERVICE_URL`. Only `MONGO_URI` and `ADMIN_PASSWORD` are typed in.

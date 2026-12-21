@@ -46,11 +46,10 @@ Bad ids are refused by the custom pipe: `GET /slots/wait?restaurantId=abc` → *
 
 | Method | Path | Purpose | Request example | Response example (`data`) |
 |---|---|---|---|---|
-| PUT | `/schedule` | Save my timetable | `{"walkMinutes":4,"lectures":[{"courseName":"CS425","day":0,"start":"09:00","end":"10:30","building":"Engineering Block"}]}` | the saved timetable |
+| PUT | `/schedule` | Save my timetable | `{"walkMinutes":4,"lectures":[{"courseName":"CS425 Service-Oriented Computing","day":0,"start":"09:00","end":"10:30","building":"Engineering Block"}]}` | the saved timetable |
 | GET | `/schedule` | Read my timetable | – | `{"userId":"…","walkMinutes":4,"lectures":[…]}` |
 | GET | `/schedule/next-break?now=&day=` | Next free gap today (`now`/`day` optional, for testing) | `?now=10:20&day=0` | `{"date":"2026-12-21","now":"10:20","break":{"from":"10:30","to":"12:00","afterLecture":"CS425 Service-Oriented Computing","minutes":90},"walkMinutes":4}` |
 | GET | `/schedule/suggest-slot?restaurantId=` | Best pickup slot for that break | `?restaurantId=6b28…&now=10:20&day=0` | `{"break":{…},"restaurant":{"name":"Campus Grill","etaMinutes":8},"window":{"earliest":"10:34","latest":"11:55"},"suggested":{"startTime":"10:40",…},"alternatives":[…]}` |
-
 
 ## 4. Database schemas
 
@@ -133,7 +132,8 @@ sequenceDiagram
 ## 10. Run and test locally
 
 ```bash
-docker compose up --build && npm install && npm run seed && npm run demo
+docker compose up --build -d      # MongoDB + gateway + all services (in the background)
+npm install && npm run seed && npm run demo
 cd apps/frontend && cp .env.example .env.local && npm install && npm run dev
 ```
 

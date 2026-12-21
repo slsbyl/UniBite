@@ -131,7 +131,7 @@ sequenceDiagram
 | `POST /promotions/internal/apply` | order → promotion | **Sally** | Validate and consume the promo code. | The order is refused if the code is invalid. |
 | `POST /notifications/internal` | loyalty → notification | **Salsabyl** | "+12 points ⭐, you are BRONZE with 12 points". | Best-effort (`internalSafe`). |
 | `POST /notifications/internal` (`userId:"all"`) | promotion → notification | **Salsabyl** | "New offer" in every student's bell. | Best-effort. |
-| `GET /promotions/active` | restaurant → promotion | **Kenzi** | Her `GET /restaurants/:id/profile` shows my active offers under the restaurant header. | Her 3 s timeout returns the profile with `promotions.available: false`. |
+| `GET /promotions/active` | restaurant → promotion | **Kenzi** | Kenzi's `GET /restaurants/:id/profile` shows my active offers under the restaurant header. | Kenzi's 3 s timeout returns the profile with `promotions.available: false`. |
 
 ## 9. Deployment
 
@@ -149,7 +149,8 @@ sequenceDiagram
 ## 10. Run and test locally
 
 ```bash
-docker compose up --build && npm install && npm run seed && npm run demo
+docker compose up --build -d      # MongoDB + gateway + all services (in the background)
+npm install && npm run seed && npm run demo
 cd apps/frontend && cp .env.example .env.local && npm install && npm run dev
 ```
 

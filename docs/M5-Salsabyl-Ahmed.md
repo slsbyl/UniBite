@@ -7,7 +7,7 @@
 | Service | Port | Database | Purpose |
 |---|---|---|---|
 | **notification-service** | 4010 | `notifications_db` | In-app notifications: "Order accepted", "Being prepared", "Ready for pickup 🎉", "+12 points ⭐", "New offer". Other services create them through an internal endpoint (one student, or `"all"` for a broadcast). The bell in the navbar reads them with **short polling every 5 seconds** and shows a toast for anything new. |
-| **review-service** | 4011 | `reviews_db` | Verified ratings: a student can review only a **completed** order of hers (checked with order-service), one review per order. Restaurant summary (average + star histogram), top-rated restaurants, best-rated dishes, restaurant replies, admin removal. |
+| **review-service** | 4011 | `reviews_db` | Verified ratings: a student can review only their own **completed** order (checked with order-service), one review per order. Restaurant summary (average + star histogram), top-rated restaurants, best-rated dishes, restaurant replies, admin removal. |
 
 ## 2. Architecture diagram
 
@@ -20,7 +20,7 @@ flowchart LR
   ORD[order-service · Sally] -- "notifications/internal (status changes)" --> NOT
   LOY[loyalty-service · Safa] -- "notifications/internal (+points)" --> NOT
   PRO[promotion-service · Safa] -- "notifications/internal (new offer, all)" --> NOT
-  REV -- "GET /orders/internal/:id (is it completed & hers?)" --> ORD
+  REV -- "GET /orders/internal/:id (completed and the student's own?)" --> ORD
   RP["restaurant-service · Kenzi"] -- "GET /reviews/restaurant/:id/summary (profile)" --> REV
 ```
 
@@ -43,7 +43,7 @@ Responses use `{ "success": true, "data": …, "timestamp": … }`. `/internal/*
 
 | Method | Path | Auth | Purpose | Request example | Response example (`data`) |
 |---|---|---|---|---|---|
-| POST | `/reviews` | student | Review a completed order | `{"orderId":"…","rating":5,"comment":"Ready before my break!","itemRatings":[{"itemId":"…","name":"Fries","rating":5}]}` | `{"_id":"…","rating":5,"verified":true}` · **400** not picked up yet · **403** not her order · **409** already reviewed |
+| POST | `/reviews` | student | Review a completed order | `{"orderId":"…","rating":5,"comment":"Ready before my break!","itemRatings":[{"itemId":"…","name":"Fries","rating":5}]}` | `{"_id":"…","rating":5,"verified":true}` · **400** not picked up yet · **403** not their order · **409** already reviewed |
 | GET | `/reviews/order/:orderId` | student | My review of an order | – | the review or `null` |
 | GET | `/reviews/restaurant/:id` | public | All reviews of a restaurant | – | `[{"userName":"Demo Student","rating":5,"comment":"Ready before my break even started…"}]` |
 | GET | `/reviews/restaurant/:id/summary` | public | Average + star histogram | – | `{"restaurantId":"…","count":1,"average":5,"distribution":{"1":0,"2":0,"3":0,"4":0,"5":1}}` |
@@ -110,11 +110,11 @@ The bell itself (`NotificationBell.tsx`) is a client component inside the shared
 
 | Call | Direction | Teammate | Why | If it is down |
 |---|---|---|---|---|
-| `GET /orders/internal/:id` | review → order | **Sally** | Only a completed order that belongs to the student can be reviewed. | The review is refused with a clear 400 (403 if it is not her order), nothing is saved. |
+| `GET /orders/internal/:id` | review → order | **Sally** | Only a completed order that belongs to the student can be reviewed. | The review is refused with a clear 400 (403 if it is not their order), nothing is saved. |
 | `POST /notifications/internal` | order → notification | **Sally** | "Accepted", "Being prepared", "Ready for pickup". | Best-effort: the order still goes through. |
 | `POST /notifications/internal` | loyalty → notification | **Safa** | "+12 points ⭐, you are BRONZE…" after the webhook. | Best-effort. |
 | `POST /notifications/internal` (`userId:"all"`) | promotion → notification | **Safa** | "New offer" broadcast. | Best-effort. |
-| `GET /reviews/restaurant/:id/summary` | restaurant-service → review | **Kenzi** | Her `GET /restaurants/:id/profile` adds my rating summary to the restaurant. | Her 3 s timeout returns the profile with `rating.available: false`; the page shows "New". |
+| `GET /reviews/restaurant/:id/summary` | restaurant-service → review | **Kenzi** | Kenzi's `GET /restaurants/:id/profile` adds my rating summary to the restaurant. | Kenzi's 3 s timeout returns the profile with `rating.available: false`; the page shows "New". |
 | `GET /reviews/top-rated` | Kenzi's pages → review | **Kenzi** | Rating on every restaurant card. | The card shows "New" instead of a rating. |
 
 As team leader I also own the shared repository (branches, merges) and the end-to-end test of the whole system.
@@ -135,7 +135,8 @@ As team leader I also own the shared repository (branches, merges) and the end-t
 ## 10. Run and test locally
 
 ```bash
-docker compose up --build && npm install && npm run seed && npm run demo
+docker compose up --build -d      # MongoDB + gateway + all services (in the background)
+npm install && npm run seed && npm run demo
 cd apps/frontend && cp .env.example .env.local && npm install && npm run dev
 ```
 

@@ -51,7 +51,7 @@ Responses use `{ "success": true, "data": …, "timestamp": … }`. `/internal/*
 
 | Method | Path | Purpose | Request example | Response example (`data`) |
 |---|---|---|---|---|
-| POST | `/orders` | Place an order (student) | `{"restaurantId":"…","slotId":"…","items":[{"itemId":"…","qty":2}],"promoCode":"WELCOME10","redeemPoints":100}` | `{"id":"…","orderNumber":"UB-1001-47","status":"Pending","subtotal":135,"discount":13.5,"total":121.5,"pickupTime":"08:00","qrToken":"…","etaMinutes":7}` |
+| POST | `/orders` | Place an order (student) | `{"restaurantId":"…","slotId":"…","items":[{"itemId":"…","qty":2}],"promoCode":"WELCOME10"}` | `{"id":"…","orderNumber":"UB-1001-47","status":"Pending","subtotal":135,"discount":13.5,"total":121.5,"pickupTime":"08:00","qrToken":"…","etaMinutes":7}` |
 | GET | `/orders/my` | My orders | – | `[{…order}]` |
 | GET | `/orders/eta?restaurantId=&items=2` | ETA **before** ordering | – | `{"restaurantId":"…","crowdLevel":"low","etaMinutes":8}` |
 | GET | `/orders/stats/popular` | Most ordered dishes (ISR page) | – | `[{"name":"Fries","emoji":"🍟","restaurantName":"Campus Grill","sold":2}]` |
@@ -157,7 +157,8 @@ order-service is the most connected service in the system:
 ## 10. Run and test locally
 
 ```bash
-docker compose up --build && npm install && npm run seed && npm run demo
+docker compose up --build -d      # MongoDB + gateway + all services (in the background)
+npm install && npm run seed && npm run demo
 cd apps/frontend && cp .env.example .env.local && npm install && npm run dev
 ```
 
