@@ -1,0 +1,57 @@
+[
+  {
+    "name": "auth-service",
+    "port": 4001,
+    "db": "users_db"
+  },
+  {
+    "name": "restaurant-service",
+    "port": 4002,
+    "db": "restaurants_db"
+  },
+  {
+    "name": "menu-service",
+    "port": 4003,
+    "db": "menu_db"
+  },
+  {
+    "name": "cart-service",
+    "port": 4004,
+    "db": "cart_db"
+  },
+  {
+    "name": "order-service",
+    "port": 4005,
+    "db": "orders_db"
+  },
+  {
+    "name": "slot-service",
+    "port": 4006,
+    "db": "slots_db"
+  },
+  {
+    "name": "schedule-service",
+    "port": 4007,
+    "db": "schedule_db"
+  },
+  {
+    "name": "loyalty-service",
+    "port": 4008,
+    "db": "loyalty_db"
+  },
+  {
+    "name": "promotion-service",
+    "port": 4009,
+    "db": "promotions_db"
+  },
+  {
+    "name": "notification-service",
+    "port": 4010,
+    "db": "notifications_db"
+  },
+  {
+    "name": "review-service",
+    "port": 4011,
+    "db": "reviews_db"
+  }
+]

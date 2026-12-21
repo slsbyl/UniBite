@@ -1,0 +1,24 @@
+{
+  "name": "unibite",
+  "private": true,
+  "version": "1.0.0",
+  "description": "UniBite - campus pre-order & pickup platform (CS425 Service-Oriented System)",
+  "workspaces": [
+    "apps/api-gateway",
+    "apps/services/*"
+  ],
+  "scripts": {
+    "scaffold": "node scripts/scaffold.js",
+    "build:all": "npm run build --workspaces --if-present",
+    "seed": "node scripts/seed.js",
+    "demo": "node scripts/demo-flow.js"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/express": "^4.17.21",
+    "@types/jsonwebtoken": "^9.0.6",
+    "@types/node": "^20.14.0",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.5"
+  }
+}

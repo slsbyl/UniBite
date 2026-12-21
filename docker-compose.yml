@@ -1,0 +1,86 @@
+# Run the whole backend locally:  docker compose up --build
+# Then seed demo data:  npm run seed   (and start the frontend with: cd apps/frontend && npm run dev)
+x-env: &env
+  JWT_SECRET: dev-secret
+  INTERNAL_KEY: dev-internal-key
+  WEBHOOK_SECRET: dev-webhook-secret
+  CORS_ORIGIN: http://localhost:3000
+  AUTH_SERVICE_URL: http://auth-service:4001
+  RESTAURANT_SERVICE_URL: http://restaurant-service:4002
+  MENU_SERVICE_URL: http://menu-service:4003
+  CART_SERVICE_URL: http://cart-service:4004
+  ORDER_SERVICE_URL: http://order-service:4005
+  SLOT_SERVICE_URL: http://slot-service:4006
+  SCHEDULE_SERVICE_URL: http://schedule-service:4007
+  LOYALTY_SERVICE_URL: http://loyalty-service:4008
+  PROMOTION_SERVICE_URL: http://promotion-service:4009
+  NOTIFICATION_SERVICE_URL: http://notification-service:4010
+  REVIEW_SERVICE_URL: http://review-service:4011
+
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes: [mongo-data:/data/db]
+  api-gateway:
+    build: { context: ., args: { SERVICE_DIR: apps/api-gateway } }
+    ports: ["4000:4000"]
+    environment: { <<: *env, PORT: "4000" }
+    depends_on: [mongo]
+  auth-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/auth-service } }
+    ports: ["4001:4001"]
+    environment: { <<: *env, PORT: "4001", MONGO_URI: "mongodb://mongo:27017/users_db" }
+    depends_on: [mongo]
+  restaurant-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/restaurant-service } }
+    ports: ["4002:4002"]
+    environment: { <<: *env, PORT: "4002", MONGO_URI: "mongodb://mongo:27017/restaurants_db" }
+    depends_on: [mongo]
+  menu-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/menu-service } }
+    ports: ["4003:4003"]
+    environment: { <<: *env, PORT: "4003", MONGO_URI: "mongodb://mongo:27017/menu_db" }
+    depends_on: [mongo]
+  cart-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/cart-service } }
+    ports: ["4004:4004"]
+    environment: { <<: *env, PORT: "4004", MONGO_URI: "mongodb://mongo:27017/cart_db" }
+    depends_on: [mongo]
+  order-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/order-service } }
+    ports: ["4005:4005"]
+    environment: { <<: *env, PORT: "4005", MONGO_URI: "mongodb://mongo:27017/orders_db" }
+    depends_on: [mongo]
+  slot-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/slot-service } }
+    ports: ["4006:4006"]
+    environment: { <<: *env, PORT: "4006", MONGO_URI: "mongodb://mongo:27017/slots_db" }
+    depends_on: [mongo]
+  schedule-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/schedule-service } }
+    ports: ["4007:4007"]
+    environment: { <<: *env, PORT: "4007", MONGO_URI: "mongodb://mongo:27017/schedule_db" }
+    depends_on: [mongo]
+  loyalty-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/loyalty-service } }
+    ports: ["4008:4008"]
+    environment: { <<: *env, PORT: "4008", MONGO_URI: "mongodb://mongo:27017/loyalty_db" }
+    depends_on: [mongo]
+  promotion-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/promotion-service } }
+    ports: ["4009:4009"]
+    environment: { <<: *env, PORT: "4009", MONGO_URI: "mongodb://mongo:27017/promotions_db" }
+    depends_on: [mongo]
+  notification-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/notification-service } }
+    ports: ["4010:4010"]
+    environment: { <<: *env, PORT: "4010", MONGO_URI: "mongodb://mongo:27017/notifications_db" }
+    depends_on: [mongo]
+  review-service:
+    build: { context: ., args: { SERVICE_DIR: apps/services/review-service } }
+    ports: ["4011:4011"]
+    environment: { <<: *env, PORT: "4011", MONGO_URI: "mongodb://mongo:27017/reviews_db" }
+    depends_on: [mongo]
+volumes:
+  mongo-data:
