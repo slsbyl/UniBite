@@ -8,14 +8,14 @@ import { RenderTag } from '@/components/ui';
 export const dynamic = 'force-dynamic'; // SSR: every request fetches fresh menu + crowd data
 
 export default async function RestaurantPage({ params }: { params: { id: string } }) {
-  let restaurant: any, menu: any, summary: any = null, promos: any[] = [];
+  // One call to restaurant-service: it fetches the rating (review-service) and offers (promotion-service) itself
+  let profile: any, menu: any;
   try {
-    [restaurant, menu] = await Promise.all([api(`/restaurants/${params.id}`, { noStore: true }), api(`/menu/restaurant/${params.id}`, { noStore: true })]);
+    [profile, menu] = await Promise.all([api(`/restaurants/${params.id}/profile`, { noStore: true }), api(`/menu/restaurant/${params.id}`, { noStore: true })]);
   } catch { notFound(); }
-  [summary, promos] = await Promise.all([
-    api(`/reviews/restaurant/${params.id}/summary`, { noStore: true }).catch(() => null),
-    api<any[]>('/promotions/active', { noStore: true }).catch(() => []),
-  ]);
+  const restaurant = profile.restaurant;
+  const summary = profile.rating.available ? profile.rating : null;
+  const promos: any[] = profile.promotions.items;
   return (
     <>
       <div className="rp-cover" style={{ background: coverOf(restaurant.id || restaurant._id) }} aria-hidden>
