@@ -145,8 +145,11 @@ order-service is the most connected service in the system:
 
 | Service | URL | Platform |
 |---|---|---|
-| cart-service | `https://unibite-cart-service.onrender.com` *(fill after deploy)* | Render (always-on Node server) |
-| order-service | `https://unibite-order-service.onrender.com` *(fill after deploy)* | Render (supports WebSockets; Vercel serverless does not) |
+| cart-service | `https://unibite-cart-service.onrender.com` | Render (always-on Node server) |
+| order-service | `https://unibite-order-service.onrender.com` | Render (supports WebSockets; Vercel serverless does not) |
+| Frontend (shared) | `https://unibite-alpha.vercel.app` | Vercel (Next.js, Hobby) |
+| API Gateway (shared) | `https://unibite-api-gateway.onrender.com` (health: `/health/all`) | Render |
+| auth-service (shared) | `https://unibite-auth-service.onrender.com` | Render |
 | Databases | `cart_db`, `orders_db` on MongoDB Atlas | MongoDB Atlas |
 
 **Environment variable names:** `PORT`, `MONGO_URI`, `JWT_SECRET`, `INTERNAL_KEY`, `WEBHOOK_SECRET`, `CORS_ORIGIN`, `TZ_NAME`, `MENU_SERVICE_URL`, `RESTAURANT_SERVICE_URL`, `SLOT_SERVICE_URL`, `NOTIFICATION_SERVICE_URL`, `PROMOTION_SERVICE_URL`, `LOYALTY_SERVICE_URL`, `CART_SERVICE_URL`, `ORDER_SERVICE_URL`. Frontend: `NEXT_PUBLIC_ORDER_WS_URL` (socket goes straight to order-service).

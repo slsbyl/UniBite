@@ -135,8 +135,11 @@ sequenceDiagram
 
 | Service | URL | Platform |
 |---|---|---|
-| loyalty-service | `https://unibite-loyalty-service.onrender.com` *(fill after deploy)* | Render |
-| promotion-service | `https://unibite-promotion-service.onrender.com` *(fill after deploy)* | Render |
+| loyalty-service | `https://unibite-loyalty-service.onrender.com` | Render |
+| promotion-service | `https://unibite-promotion-service.onrender.com` | Render |
+| Frontend (shared) | `https://unibite-alpha.vercel.app` | Vercel (Next.js, Hobby) |
+| API Gateway (shared) | `https://unibite-api-gateway.onrender.com` (health: `/health/all`) | Render |
+| auth-service (shared) | `https://unibite-auth-service.onrender.com` | Render |
 | Databases | `loyalty_db`, `promotions_db` on MongoDB Atlas | MongoDB Atlas |
 
 **Environment variable names:** `PORT`, `MONGO_URI`, `JWT_SECRET`, `INTERNAL_KEY`, `WEBHOOK_SECRET` (must be the **same value** in order-service and loyalty-service), `CORS_ORIGIN`, `TZ_NAME`, `NOTIFICATION_SERVICE_URL`. order-service needs `LOYALTY_SERVICE_URL` (where it sends the webhook) and `PROMOTION_SERVICE_URL`.

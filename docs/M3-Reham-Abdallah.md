@@ -121,8 +121,11 @@ sequenceDiagram
 
 | Service | URL | Platform |
 |---|---|---|
-| slot-service | `https://unibite-slot-service.onrender.com` *(fill after deploy)* | Render (long-lived requests need a real server; serverless would cut them) |
-| schedule-service | `https://unibite-schedule-service.onrender.com` *(fill after deploy)* | Render |
+| slot-service | `https://unibite-slot-service.onrender.com` | Render (long-lived requests need a real server; serverless would cut them) |
+| schedule-service | `https://unibite-schedule-service.onrender.com` | Render |
+| Frontend (shared) | `https://unibite-alpha.vercel.app` | Vercel (Next.js, Hobby) |
+| API Gateway (shared) | `https://unibite-api-gateway.onrender.com` (health: `/health/all`) | Render |
+| auth-service (shared) | `https://unibite-auth-service.onrender.com` | Render |
 | Databases | `slots_db`, `schedule_db` on MongoDB Atlas | MongoDB Atlas |
 
 **Environment variable names:** `PORT`, `MONGO_URI`, `JWT_SECRET`, `INTERNAL_KEY`, `CORS_ORIGIN`, `TZ_NAME`, `RESTAURANT_SERVICE_URL`, `SLOT_SERVICE_URL` (schedule-service). The gateway needs `SLOT_SERVICE_URL` and `SCHEDULE_SERVICE_URL`. The gateway's proxy timeout is 60 s (`apps/api-gateway/src/main.ts`), above the 25 s long-poll window.

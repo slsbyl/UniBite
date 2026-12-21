@@ -126,8 +126,11 @@ Each page prints a "Rendering: …" footer with the reason (component `RenderTag
 
 | Service | URL | Platform |
 |---|---|---|
-| restaurant-service | `https://unibite-restaurant-service.onrender.com` *(fill after deploy)* | Render (Node web service, free) |
-| menu-service | `https://unibite-menu-service.onrender.com` *(fill after deploy)* | Render |
+| restaurant-service | `https://unibite-restaurant-service.onrender.com` | Render (Node web service, free) |
+| menu-service | `https://unibite-menu-service.onrender.com` | Render |
+| Frontend (shared) | `https://unibite-alpha.vercel.app` | Vercel (Next.js, Hobby) |
+| API Gateway (shared) | `https://unibite-api-gateway.onrender.com` (health: `/health/all`) | Render |
+| auth-service (shared) | `https://unibite-auth-service.onrender.com` | Render |
 | Database | MongoDB Atlas cluster: databases `restaurants_db`, `menu_db` | MongoDB Atlas (M0 free) |
 
 Build: `npm install --include=dev && npm run build --workspace=apps/services/<name>` · Start: `node apps/services/<name>/dist/main.js` · Health: `/health`.

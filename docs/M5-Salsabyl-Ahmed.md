@@ -122,8 +122,11 @@ As team leader I also own the shared repository (branches, merges) and the end-t
 
 | Service | URL | Platform |
 |---|---|---|
-| notification-service | `https://unibite-notification-service.onrender.com` *(fill after deploy)* | Render |
-| review-service | `https://unibite-review-service.onrender.com` *(fill after deploy)* | Render |
+| notification-service | `https://unibite-notification-service.onrender.com` | Render |
+| review-service | `https://unibite-review-service.onrender.com` | Render |
+| Frontend (shared) | `https://unibite-alpha.vercel.app` | Vercel (Next.js, Hobby) |
+| API Gateway (shared) | `https://unibite-api-gateway.onrender.com` (health: `/health/all`) | Render |
+| auth-service (shared) | `https://unibite-auth-service.onrender.com` | Render |
 | Databases | `notifications_db`, `reviews_db` on MongoDB Atlas | MongoDB Atlas |
 
 **Environment variable names:** `PORT`, `MONGO_URI`, `JWT_SECRET`, `INTERNAL_KEY`, `CORS_ORIGIN`, `TZ_NAME`, `ORDER_SERVICE_URL` (review-service). Services that send notifications need `NOTIFICATION_SERVICE_URL`; the gateway needs `NOTIFICATION_SERVICE_URL` and `REVIEW_SERVICE_URL`.
