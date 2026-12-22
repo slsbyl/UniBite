@@ -15,7 +15,8 @@ export class NotificationsController {
 
   @UseGuards(JwtAuthGuard)
   @Get() list(@Req() req, @Query('page', new DefaultValuePipe(1), ParseIntPipe) page: number, @Query('limit', new DefaultValuePipe(20), ParseIntPipe) limit: number) {
-    return this.svc.list(req.user.id, page, Math.min(limit, 50));
+    // DefaultValuePipe fills a missing page/limit, ParseIntPipe rejects non-integers (400); clamp to page >= 1, limit 1..50
+    return this.svc.list(req.user.id, Math.max(page, 1), Math.min(Math.max(limit, 1), 50));
   }
 
   @UseGuards(JwtAuthGuard) @Patch('read-all') readAll(@Req() req) { return this.svc.readAll(req.user.id); }
